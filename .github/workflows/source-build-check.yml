@@ -1,0 +1,28 @@
+name: Community source build check
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      GATSBY_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Historical compatibility check only; no publishing or deployment.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '14.21.3'
+      - run: node scripts/check-faq-routes.cjs
+      - run: npm install --global yarn@1.22.22
+      - run: yarn install --frozen-lockfile --non-interactive
+      - run: yarn build
+      - run: node scripts/check-faq-routes.cjs --built
